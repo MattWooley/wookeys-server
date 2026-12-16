@@ -1,0 +1,40 @@
+name: wookeys
+services:
+  tailnet:
+    image: tailscale/tailscale:v1.106.6
+    # A dedicated userspace node. No host network, privileged mode or TUN device.
+    entrypoint: ["/usr/local/bin/tailscaled"]
+    command: ["--tun=userspace-networking", "--statedir=/var/lib/tailscale", "--socket=/var/run/tailscale/tailscaled.sock"]
+    volumes:
+      - identity:/var/lib/tailscale
+    restart: unless-stopped
+  ollama:
+    image: ollama/ollama:0.40.22
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+    volumes:
+      - models:/root/.ollama
+    restart: unless-stopped
+  keyboard:
+    build: .
+    network_mode: service:tailnet
+    depends_on:
+      tailnet:
+        condition: service_started
+        restart: true
+      ollama:
+        condition: service_started
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      MODEL: ${MODEL:-qwen2.5:1.5b}
+    volumes:
+      - settings:/state
+      - ./gifs:/app/gifs:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+volumes:
+  identity:
+  models:
+  settings:
