@@ -3,8 +3,8 @@
 set -eu
 cd "$(dirname "$0")"
 case ${1:-} in
-  ""|--local) ;;
-  *) echo "Usage: sh setup.sh [--local]" >&2; exit 2 ;;
+  ""|--local|--key) ;;
+  *) echo "Usage: sh setup.sh [--local | --key]" >&2; exit 2 ;;
 esac
 if ! docker compose version >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then
   echo "Start Docker with the Compose plugin, then run sh setup.sh again." >&2
@@ -14,6 +14,32 @@ dc() { docker compose "$@"; }
 ts() { dc exec -T tailnet tailscale "$@"; }
 model() { dc exec -T ollama ollama "$@"; }
 app() { dc exec -T keyboard python server.py "$@"; }
+# Smart GIF search is optional and uses your own Anthropic API key. Asked once (again with --key), kept in .env.
+ask_key() {
+  [ -t 0 ] || return 0
+  if [ "${1:-}" != "--key" ] && grep -q '^ANTHROPIC_API_KEY=' .env 2>/dev/null; then return 0; fi
+  printf '\nOptional: smart GIF search. Claude rewrites each search and picks the best GIFs, billed to your own\n'
+  printf 'Anthropic API key (https://console.anthropic.com/settings/keys). Search terms and GIF frames go to Anthropic.\n'
+  trap 'stty echo 2>/dev/null; exit 130' INT
+  while :; do
+    printf 'Paste the key, or press Enter to skip: '
+    stty -echo 2>/dev/null || true
+    IFS= read -r key || key=
+    stty echo 2>/dev/null || true
+    printf '\n'
+    case $key in
+      *[!A-Za-z0-9_-]*) echo "That doesn't look like an API key. Try again." ;;
+      *) break ;;
+    esac
+  done
+  trap - INT
+  old=$(umask); umask 077
+  { grep -v '^ANTHROPIC_API_KEY=' .env 2>/dev/null || true; printf 'ANTHROPIC_API_KEY=%s\n' "$key"; } > .env.new
+  mv .env.new .env
+  umask "$old"
+  if [ -n "$key" ]; then echo "Saved. Smart GIF search is on."; else echo "Skipped. Run sh setup.sh --key to add one later."; fi
+}
+ask_key "${1:-}"
 mkdir -p gifs
 dc up -d --build
 tries=0

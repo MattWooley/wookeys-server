@@ -1,4 +1,8 @@
 *
 !server.py
+!gifserver
+!gifserver/**
 !samples
 !samples/*.gif
+!samples/tags.txt
+**/__pycache__

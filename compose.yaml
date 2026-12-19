@@ -27,9 +27,18 @@ services:
     environment:
       OLLAMA_URL: http://ollama:11434
       MODEL: ${MODEL:-qwen2.5:1.5b}
+      # Optional, from .env: smart GIF search with your own key, the GIF sources in order, and a contact
+      # (email or web page) added to the User-Agent Wikimedia sees.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      SOURCES: ${SOURCES:-folder,cache,commons}
+      CACHE_SIZE: ${CACHE_SIZE:-1GB}
+      WOOKEYS_CONTACT: ${CONTACT:-}
     volumes:
       - settings:/state
+      - index:/data
       - ./gifs:/app/gifs:ro
+    tmpfs:
+      - /tmp
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
@@ -38,3 +47,4 @@ volumes:
   identity:
   models:
   settings:
+  index:

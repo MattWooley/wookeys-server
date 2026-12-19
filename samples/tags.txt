@@ -1,0 +1,14 @@
+# Extra search words for the sample GIFs. One line per file: name.gif: words
+
+bravo.gif: celebrate celebration yay party thumbs up
+cheers.gif: celebrate celebration yay party
+grin.gif: celebrate celebration yay party hi hello
+happy.gif: celebrate celebration yay party hi hello
+hooray.gif: celebrate celebration yay party
+lets-go.gif: celebrate celebration yay party
+nice.gif: celebrate celebration yay party thumbs up
+smile.gif: celebrate celebration yay party hi hello
+win.gif: celebrate celebration yay party thumbs up
+wow.gif: celebrate celebration yay party
+yay.gif: celebrate celebration yay party
+yes.gif: celebrate celebration yay party thumbs up
